@@ -6,12 +6,8 @@ describe('FilterCard.vue', () => {
   let wrapper
 
   beforeEach(() => {
-    const mockFetch = vi.fn()
-    mockFetch.mockReturnValue(Promise.resolve({ success: true, errors: [] }))
-
     wrapper = mount(FilterCard, {
       props: {
-        fetcher: mockFetch,
         filterOptions: [
           { value: '1', text: 'Filter 1', wildcard: true },
           { value: '2', text: 'Filter 2' },
@@ -101,5 +97,21 @@ describe('FilterCard.vue', () => {
     // removes filter query params and sets page back to 1
     expect(wrapper.vm.page_number).toEqual(1)
     expect(wrapper.vm.page_size).toEqual(5)
+  })
+
+  it('emits fetch when searching from the first page', async () => {
+    await router.push({ query: { filter_input: '1', filter_value: '1' } })
+    await flushPromises()
+    await wrapper.find('#filterButton').trigger('click')
+    expect(wrapper.emitted('fetch')).toHaveLength(1)
+  })
+
+  it('moves to the first page instead of emitting fetch when searching from another page', async () => {
+    await router.push({ query: { filter_input: '1', filter_value: '1', page_number: 3 } })
+    await flushPromises()
+    await wrapper.find('#filterButton').trigger('click')
+    await flushPromises()
+    expect(wrapper.emitted('fetch')).toBeUndefined()
+    expect(wrapper.vm.page_number).toEqual(1)
   })
 })

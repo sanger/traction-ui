@@ -14,6 +14,9 @@ vi.mock('vue-router', async () => {
   }
 })
 
+const mockShowAlert = vi.fn()
+vi.mock('@/composables/useAlert.js', () => ({ default: () => ({ showAlert: mockShowAlert }) }))
+
 describe('useQueryParams', () => {
   beforeEach(() => {
     // Clear query params before each test
@@ -209,6 +212,25 @@ describe('useQueryParams', () => {
       expect(page_size.value).toEqual(25)
       expect(page_number.value).toEqual(1)
       expect(page_count.value).toEqual(1)
+    })
+  })
+
+  describe('watchPagination', () => {
+    beforeEach(() => mockShowAlert.mockClear())
+
+    it('returns a refetch function that calls the fetcher without alerting on success', async () => {
+      const fetcher = vi.fn().mockResolvedValue({ success: true, errors: [] })
+      const { watchPagination } = useQueryParams()
+      await watchPagination(fetcher)()
+      expect(fetcher).toHaveBeenCalledOnce()
+      expect(mockShowAlert).not.toHaveBeenCalled()
+    })
+
+    it('shows an alert when the fetch fails', async () => {
+      const fetcher = vi.fn().mockResolvedValue({ success: false, errors: ['oops'] })
+      const { watchPagination } = useQueryParams()
+      await watchPagination(fetcher)()
+      expect(mockShowAlert).toHaveBeenCalledWith(['oops'], 'danger')
     })
   })
 })

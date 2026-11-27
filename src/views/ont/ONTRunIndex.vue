@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="fetchRuns">
-    <FilterCard :fetcher="fetchRuns" :filter-options="filterOptions" />
+    <FilterCard :filter-options="filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <traction-button id="newRun" class="float-left" theme="create" @click="redirectToRun()">
@@ -57,7 +57,10 @@ import { useOntRunsStore } from '@/stores/ontRuns.js'
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-const { fetchWithQueryParams, isFetching } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => fetchRuns())
 const ontRunsStore = useOntRunsStore()
 const router = useRouter()
 

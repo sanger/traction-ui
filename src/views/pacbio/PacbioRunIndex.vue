@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="fetchRuns">
-    <FilterCard :fetcher="fetchRuns" :filter-options="filterOptions" />
+    <FilterCard :filter-options="filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <traction-button
@@ -127,7 +127,10 @@ import { useRouter } from 'vue-router'
 
 /* `fetchWithQueryParams` is a function extracted from the `useQueryParams` composable.
  It's used to fetch data with specified query parameters.*/
-const { fetchWithQueryParams, isFetching } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => fetchRuns())
 
 /* `runsStore` is an instance of the PacbioRunsStore. 
  It's used to manage the state and actions related to Pacbio Runs in the application.*/

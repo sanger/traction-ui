@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="fetchPlates">
-    <FilterCard :fetcher="fetchPlates" :filter-options="filterOptions" />
+    <FilterCard :filter-options="filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <traction-pagination class="float-right" aria-controls="plate-index"> </traction-pagination>
@@ -51,7 +51,10 @@ import { ref, computed } from 'vue'
 import useQueryParams from '@/composables/useQueryParams.js'
 import { usePacbioPlatesStore } from '@/stores/pacbioPlates.js'
 
-const { fetchWithQueryParams, isFetching } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => fetchPlates())
 const store = usePacbioPlatesStore()
 
 const fields = [
