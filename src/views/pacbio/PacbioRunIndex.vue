@@ -18,6 +18,7 @@
       <traction-table
         id="run-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="runsStore.runsArray"
         :fields="fields"
       >
@@ -126,7 +127,7 @@ import { useRouter } from 'vue-router'
 
 /* `fetchWithQueryParams` is a function extracted from the `useQueryParams` composable.
  It's used to fetch data with specified query parameters.*/
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 
 /* `runsStore` is an instance of the PacbioRunsStore. 
  It's used to manage the state and actions related to Pacbio Runs in the application.*/

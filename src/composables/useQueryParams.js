@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 /*
@@ -16,6 +16,9 @@ import { useRoute, useRouter } from 'vue-router'
 export default function useQueryParams() {
   const route = useRoute()
   const router = useRouter()
+
+  // True while fetchWithQueryParams is running, so a page can show loading feedback
+  const isFetching = ref(false)
 
   // Updates the router with the given values
   async function updateRouter(values = {}) {
@@ -53,9 +56,14 @@ export default function useQueryParams() {
     const page = { size: page_size.value.toString(), number: page_number.value.toString() }
     const filter = buildFilter(filterOptions)
 
-    const { success, errors, meta } = await fetcher({ page, filter })
-    page_count.value = meta?.page_count
-    return { success, errors }
+    isFetching.value = true
+    try {
+      const { success, errors, meta } = await fetcher({ page, filter })
+      page_count.value = meta?.page_count
+      return { success, errors }
+    } finally {
+      isFetching.value = false
+    }
   }
 
   /*
@@ -124,5 +132,6 @@ export default function useQueryParams() {
     buildFilter,
     updateRouter,
     fetchWithQueryParams,
+    isFetching,
   }
 }

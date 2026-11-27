@@ -16,6 +16,7 @@
       <traction-table
         id="pool-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedPools"
         :fields="fields"
         selectable
@@ -135,7 +136,7 @@ const currentPool = ref({})
 
 // --- Store and composables ---
 const ontPoolCreateStore = useOntPoolCreateStore()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const { fetchLocations } = useLocationFetcher()
 const { printLabels } = useTubePrint()
 

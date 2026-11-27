@@ -9,7 +9,13 @@
         <traction-pagination class="float-right" aria-controls="run-index"></traction-pagination>
       </div>
 
-      <traction-table id="run-index" v-model:sort-by="sortBy" :items="runs" :fields="fields">
+      <traction-table
+        id="run-index"
+        v-model:sort-by="sortBy"
+        :loading="isFetching"
+        :items="runs"
+        :fields="fields"
+      >
         <template #cell(actions)="row">
           <traction-button
             :id="generateId('editRun', row.item.id)"
@@ -51,7 +57,7 @@ import { useOntRunsStore } from '@/stores/ontRuns.js'
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const ontRunsStore = useOntRunsStore()
 const router = useRouter()
 

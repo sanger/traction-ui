@@ -17,6 +17,7 @@
       <traction-table
         id="multipools-table"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         primary_key="id"
         :items="multiPoolsStore.multiPoolItems"
         :fields="fields"
@@ -69,7 +70,7 @@ import DataFetcher from '@/components/DataFetcher.vue'
 import FilterCard from '@/components/FilterCard.vue'
 import useQueryParams from '@/composables/useQueryParams.js'
 
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const multiPoolsStore = useMultiPoolStore()
 const sortBy = ref('created_at')
 

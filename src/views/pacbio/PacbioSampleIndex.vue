@@ -20,6 +20,7 @@
       <traction-table
         id="samples-table"
         v-model:sort-by="state.sortBy"
+        :loading="isFetching"
         primary_key="id"
         :items="displayedRequests"
         :fields="state.fields"
@@ -87,7 +88,7 @@ import { usePacbioRequestsStore } from '@/stores/pacbioRequests.js'
 import useAlert from '@/composables/useAlert.js'
 import { formatRequests } from '@/lib/requestHelpers.js'
 
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const { fetchLocations } = useLocationFetcher()
 const pacbioRequestsStore = usePacbioRequestsStore()
 const rootStore = useRootStore()

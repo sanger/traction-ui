@@ -9,6 +9,7 @@
       <traction-table
         id="plate-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         primary_key="id"
         :fields="fields"
         :items="plates"
@@ -50,7 +51,7 @@ import { ref, computed } from 'vue'
 import useQueryParams from '@/composables/useQueryParams.js'
 import { usePacbioPlatesStore } from '@/stores/pacbioPlates.js'
 
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const store = usePacbioPlatesStore()
 
 const fields = [

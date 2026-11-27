@@ -48,6 +48,7 @@
       <traction-table
         id="library-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedLibraries"
         :fields="state.fields"
         selectable
@@ -200,7 +201,7 @@ const showConfirmationModal = ref(false)
 
 //Composables
 const { showAlert } = useAlert()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const { printLabels } = useTubePrint()
 const { fetchLocations } = useLocationFetcher()
 

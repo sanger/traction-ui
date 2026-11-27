@@ -131,6 +131,18 @@ describe('useQueryParams', () => {
   })
 
   describe('fetchWithQueryParams', () => {
+    it('sets isFetching while fetching, even if the fetcher throws', async () => {
+      let rejectFetch
+      const fetch = vi.fn(() => new Promise((resolve, reject) => (rejectFetch = reject)))
+      const { fetchWithQueryParams, isFetching } = useQueryParams()
+      expect(isFetching.value).toBe(false)
+      const pending = fetchWithQueryParams(fetch)
+      expect(isFetching.value).toBe(true)
+      rejectFetch(new Error('failed'))
+      await expect(pending).rejects.toThrow('failed')
+      expect(isFetching.value).toBe(false)
+    })
+
     it('should call the fetch function with no default page params when none are present', async () => {
       const fetch = vi.fn().mockReturnValue({ success: true, errors: [], meta: {} })
       const { fetchWithQueryParams } = useQueryParams()

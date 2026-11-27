@@ -12,6 +12,7 @@
       <traction-table
         id="samples-table"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedRequests"
         :fields="fields"
         selectable
@@ -87,7 +88,7 @@ const labwareLocations = ref([])
 
 // --- Store and composables ---
 const ontRequestsStore = useOntRequestsStore()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const { fetchLocations } = useLocationFetcher()
 
 // --- Getters ---

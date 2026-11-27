@@ -15,6 +15,7 @@
       <traction-table
         id="pool-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedPools"
         :fields="state.fields"
         selectable
@@ -178,7 +179,7 @@ const labwareLocations = ref([])
 
 //Composables
 const { showAlert } = useAlert()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching } = useQueryParams()
 const { fetchLocations } = useLocationFetcher()
 const { printLabels } = useTubePrint()
 
