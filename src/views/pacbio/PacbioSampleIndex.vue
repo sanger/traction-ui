@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="provider">
-    <FilterCard :fetcher="provider" :filter-options="state.filterOptions" />
+    <FilterCard :filter-options="state.filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <PrinterModal
@@ -20,6 +20,7 @@
       <traction-table
         id="samples-table"
         v-model:sort-by="state.sortBy"
+        :loading="isFetching"
         primary_key="id"
         :items="displayedRequests"
         :fields="state.fields"
@@ -87,7 +88,10 @@ import { usePacbioRequestsStore } from '@/stores/pacbioRequests.js'
 import useAlert from '@/composables/useAlert.js'
 import { formatRequests } from '@/lib/requestHelpers.js'
 
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => provider())
 const { fetchLocations } = useLocationFetcher()
 const pacbioRequestsStore = usePacbioRequestsStore()
 const rootStore = useRootStore()

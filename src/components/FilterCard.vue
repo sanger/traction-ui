@@ -51,18 +51,13 @@
  *
  * @example
  * <template>
- *     <FilterCard :fetcher="fetchServiceData" :filter-options=[{ value: '', text: ''}] />
+ *     <FilterCard @fetch="refetch" :filter-options=[{ value: '', text: ''}] />
  * </template>
  */
 import useQueryParams from '@/composables/useQueryParams'
 export default {
   name: 'FilterCard',
   props: {
-    // A method that performs the required data fetch
-    fetcher: {
-      type: Function,
-      required: true,
-    },
     // A list of filters to filter the fetcher method on
     // In the format
     // [
@@ -79,6 +74,7 @@ export default {
       default: true,
     },
   },
+  emits: ['fetch'],
   setup() {
     const { filter_input, filter_value, filter_wildcard, page_size, page_number, clearFilter } =
       useQueryParams()
@@ -89,37 +85,18 @@ export default {
       return this.filterOptions.filter(({ value }) => value == this.filter_value)[0]?.wildcard
     },
   },
-  watch: {
-    /*
-      page_number and page_size:
-      We ensure the page is paginated before fetching data.
-      This catches an edge case where the watchers are still active when navigating
-      between paginated and unpaginated routes
-    */
-    page_size() {
-      this.$route.meta?.paginated ? this.getData() : ''
-    },
-    page_number() {
-      this.$route.meta?.paginated ? this.getData() : ''
-    },
-  },
   methods: {
-    async getFirstPageData() {
+    getFirstPageData() {
       if (this.page_number == 1) {
-        await this.getData()
+        this.$emit('fetch')
       } else {
-        // This triggers the page_number watcher and ensures we are on the first page
+        // The page watcher in the parent page refetches once we are on the first page
         this.page_number = 1
       }
     },
-    async getData() {
-      await this.fetcher().then(({ success, errors }) => {
-        success ? '' : this.showAlert(errors, 'danger')
-      })
-    },
     async resetFilter() {
       await this.clearFilter()
-      await this.getFirstPageData()
+      this.getFirstPageData()
     },
   },
 }
