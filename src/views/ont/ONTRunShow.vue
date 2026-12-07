@@ -97,13 +97,11 @@ const runValid = computed(() => {
 // Methods
 async function runAction() {
   const response = await ontRunCreateStore[currentAction.value.method]()
+  const action = newRecord.value ? 'create' : 'update'
   if (response.success) {
+    showAlert(`Run successfully ${action}d`, 'success', 'run-create-message')
     redirectToRuns()
   } else {
-    const action = newRecord.value ? 'create' : 'update'
-    // You may want to use a global alert or event bus here
-    // For now, just log
-    // showAlert is not defined in this context, so use console.error or implement your own
     showAlert(
       `Failed to ${action} run in Traction: ${response.errors}`,
       'danger',

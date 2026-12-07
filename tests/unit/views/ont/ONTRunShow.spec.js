@@ -1,6 +1,7 @@
 import ONTRunShow from '@/views/ont/ONTRunShow.vue'
 import { flushPromises, mountWithStore } from '@support/testHelper.js'
 import { beforeEach, describe, it } from 'vitest'
+import useRootStore from '@/stores'
 import { useOntRunCreateStore } from '@/stores/ontRunCreate.js'
 import OntRunFactory from '@tests/factories/OntRunFactory.js'
 import OntInstrumentFactory from '@tests/factories/OntInstrumentFactory.js'
@@ -49,6 +50,40 @@ describe('ONTRunShow.vue', () => {
     it('will have a create button', () => {
       expect(wrapper.find('#create').exists()).toBeTruthy()
       expect(wrapper.find('#create').element.disabled).toBe(true)
+    })
+  })
+
+  describe('#runAction', () => {
+    const getMessages = () => useRootStore().messages
+    const cases = [
+      { id: 'new', method: 'createRun', verb: 'created' },
+      { id: '1', method: 'updateRun', verb: 'updated' },
+    ]
+
+    cases.forEach(({ id, method, verb }) => {
+      it(`shows a success alert when the run is ${verb}`, async () => {
+        const { wrapper, store } = mountComponent({ id })
+        await flushPromises()
+        store[method] = vi.fn().mockResolvedValue({ success: true })
+        await wrapper.vm.runAction()
+        expect(Object.values(getMessages())).toContainEqual(
+          expect.objectContaining({
+            type: 'success',
+            message: `Run successfully ${verb}`,
+            dataType: 'run-create-message',
+          }),
+        )
+      })
+
+      it(`shows an error alert when the run fails to be ${verb}`, async () => {
+        const { wrapper, store } = mountComponent({ id })
+        await flushPromises()
+        store[method] = vi.fn().mockResolvedValue({ success: false, errors: 'boom' })
+        await wrapper.vm.runAction()
+        expect(Object.values(getMessages())).toContainEqual(
+          expect.objectContaining({ type: 'danger', dataType: 'run-validation-message' }),
+        )
+      })
     })
   })
 
