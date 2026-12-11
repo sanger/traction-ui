@@ -38,8 +38,6 @@
 </template>
 
 <script>
-import _ from 'lodash-es'
-
 export default {
   /**
    * # TractionSelect
@@ -129,8 +127,7 @@ export default {
     },
     /*Create groups of options based on label field */
     optionGroups() {
-      const val = _.groupBy(this.formattedOptions, (val) => val.label)
-      return val
+      return Object.groupBy(this.formattedOptions, (val) => val.label)
     },
     /**Return all option group names available */
     optionGroupNames() {

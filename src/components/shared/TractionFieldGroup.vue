@@ -68,7 +68,7 @@
 
 <script>
 // Imports
-import uniqueId from 'lodash-es/uniqueId'
+import { uniqueId } from '@/lib/utils.js'
 // Component
 // See https://vuejs.org/v2/style-guide/#Component-instance-options-order-recommended
 // for order of other options
