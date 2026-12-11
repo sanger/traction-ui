@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="provider">
-    <FilterCard :fetcher="provider" :filter-options="state.filterOptions" />
+    <FilterCard :filter-options="state.filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <printerModal
@@ -15,6 +15,7 @@
       <traction-table
         id="pool-index"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedPools"
         :fields="state.fields"
         selectable
@@ -178,7 +179,10 @@ const labwareLocations = ref([])
 
 //Composables
 const { showAlert } = useAlert()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => provider())
 const { fetchLocations } = useLocationFetcher()
 const { printLabels } = useTubePrint()
 
