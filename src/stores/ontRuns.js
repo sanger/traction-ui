@@ -101,7 +101,7 @@ export const useOntRunsStore = defineStore('ontRuns', {
       const { instruments } = groupIncludedByResource(included)
 
       if (success) {
-        this.resources.runs = formatById(this.resources.runs, data, true)
+        this.resources.runs = dataToObjectById({data, includeRelationships: true})
         this.resources.instruments = formatById(this.resources.instruments, instruments, true)
       }
 
