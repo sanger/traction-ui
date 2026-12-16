@@ -58,11 +58,11 @@ describe('useOntRunsStore', () => {
           runs: {
             123: {
               id: 123,
-              type: 'runs'
-            }
-          }
+              type: 'runs',
+            },
+          },
         }
-  
+
         const get = vi.fn()
         get.mockResolvedValue(ontRunFactory.responses.fetch)
         rootStore.api = { traction: { ont: { runs: { get } } } }
