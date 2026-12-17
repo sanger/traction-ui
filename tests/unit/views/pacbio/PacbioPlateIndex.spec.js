@@ -1,4 +1,5 @@
 import PacbioPlateIndex from '@/views/pacbio/PacbioPlateIndex.vue'
+import PlateItem from '@/components/plates/PlateItem.vue'
 import { mountWithStore, flushPromises } from '@support/testHelper.js'
 import PacbioPlateFactory from '@tests/factories/PacbioPlateFactory.js'
 import { usePacbioPlatesStore } from '@/stores/pacbioPlates.js'
@@ -55,6 +56,15 @@ describe('PacbioPlates.vue', () => {
       await flushPromises()
       expect(wrapper.findComponent({ ref: 'plate' }).exists()).toBeTruthy()
       expect(button.text()).toEqual('Hide Plate')
+    })
+
+    it('keeps previously shown plates visible when showing another', async () => {
+      const buttons = wrapper.findAll('[id^="details-btn-"]')
+      await buttons[0].trigger('click')
+      await flushPromises()
+      await buttons[1].trigger('click')
+      await flushPromises()
+      expect(wrapper.findAllComponents(PlateItem).length).toEqual(2)
     })
   })
 })

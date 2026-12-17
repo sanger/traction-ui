@@ -66,6 +66,24 @@ describe('OntPoolIndex', () => {
     })
   })
 
+  describe('Pool details', () => {
+    it('keeps previously shown details visible when showing another', async () => {
+      const store = useOntPoolCreateStore()
+      store.setPoolDetails = vi.fn().mockResolvedValue({ success: true, errors: [] })
+      const ids = Object.keys(store.resources.pools).slice(0, 2)
+      ids.forEach((id) => {
+        store.resources.pools[id].details = [{ sample_name: `sample-${id}`, group_id: 'g' }]
+      })
+      for (const id of ids) {
+        await wrapper.find(`#details-btn-${id}`).trigger('click')
+        await flushPromises()
+      }
+      ids.forEach((id) => {
+        expect(wrapper.find(`[data-list="pool-details-${id}"]`).exists()).toBe(true)
+      })
+    })
+  })
+
   describe('Printing labels', () => {
     describe('#onPrintAction', () => {
       beforeEach(() => {

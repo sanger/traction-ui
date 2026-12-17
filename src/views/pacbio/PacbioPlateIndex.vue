@@ -25,11 +25,11 @@
         </template>
         <template #row-details="row">
           <Plate
-            v-if="currentPlate.id == row.item.id"
+            v-if="shownPlates[row.item.id]"
             ref="plate"
             :height="row.detailsDim"
             :width="row.detailsDim"
-            :plate="currentPlate"
+            :plate="shownPlates[row.item.id]"
           ></Plate>
         </template>
       </traction-table>
@@ -66,24 +66,24 @@ const filterOptions = [
 ]
 
 const sortBy = ref('created_at')
-const currentPlate = ref({})
+// Fetched plate details keyed by plate id, so any number of plates can be shown at once
+const shownPlates = ref({})
 
 // Plates from store
 const plates = computed(() => store.getPlates)
 
-// Toggle details for a row and fetch plate details
-function handleTogleDetails(row) {
+// Toggle details for a row, fetching the plate details only if not already cached
+async function handleTogleDetails(row) {
+  const needsFetch = !row.detailsShowing && !shownPlates.value[row.item.id]
   row.toggleDetails()
-  getPlate(row.item.barcode)
-}
-
-// Fetch a plate by barcode and set as currentPlate
-async function getPlate(barcode) {
-  currentPlate.value = await store.findPlate({ barcode })
+  if (needsFetch) {
+    shownPlates.value[row.item.id] = await store.findPlate({ barcode: row.item.barcode })
+  }
 }
 
 // Fetch plates with query params and update store
 async function fetchPlates() {
+  shownPlates.value = {}
   return await fetchWithQueryParams(store.fetchPlates, filterOptions)
 }
 </script>

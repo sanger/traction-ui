@@ -58,9 +58,9 @@
         </template>
 
         <template #row-details="row">
-          <div v-if="currentPool.id === row.item.id">
+          <div v-if="ontPoolCreateStore.poolDetails(row.item.id).id">
             <traction-table
-              :items="currentPool.details"
+              :items="ontPoolCreateStore.poolDetails(row.item.id).details"
               :fields="field_in_details"
               :data-list="'pool-details-' + row.item.id"
             >
@@ -131,7 +131,6 @@ const selected = ref([])
 const sortBy = ref('created_at')
 const labwareLocations = ref([])
 const { showAlert } = useAlert()
-const currentPool = ref({})
 
 // --- Store and composables ---
 const ontPoolCreateStore = useOntPoolCreateStore()
@@ -157,7 +156,6 @@ async function onPrintAction(printerName) {
 const handleToggleDetails = async (row) => {
   if (!row.detailsShowing) {
     await ontPoolCreateStore.setPoolDetails(row.item.id)
-    currentPool.value = ontPoolCreateStore.poolDetails(row.item.id)
   }
   row.toggleDetails()
 }
