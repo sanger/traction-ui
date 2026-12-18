@@ -313,4 +313,13 @@ describe('TractionTable', () => {
       })
     })
   })
+
+  describe('loading', () => {
+    it('shows a spinner overlay only while loading', () => {
+      expect(buildWrapper({}).find('[data-testid="table-loading"]').exists()).toBe(false)
+      expect(buildWrapper({ loading: true }).find('[data-testid="table-loading"]').exists()).toBe(
+        true,
+      )
+    })
+  })
 })
