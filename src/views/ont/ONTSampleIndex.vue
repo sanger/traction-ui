@@ -1,6 +1,6 @@
 <template>
   <DataFetcher :fetcher="provider">
-    <FilterCard :fetcher="provider" :filter-options="filterOptions" />
+    <FilterCard :filter-options="filterOptions" @fetch="refetch" />
     <div class="flex flex-col">
       <div>
         <traction-pagination
@@ -12,6 +12,7 @@
       <traction-table
         id="samples-table"
         v-model:sort-by="sortBy"
+        :loading="isFetching"
         :items="displayedRequests"
         :fields="fields"
         selectable
@@ -87,7 +88,10 @@ const labwareLocations = ref([])
 
 // --- Store and composables ---
 const ontRequestsStore = useOntRequestsStore()
-const { fetchWithQueryParams } = useQueryParams()
+const { fetchWithQueryParams, isFetching, watchPagination } = useQueryParams()
+
+// Refetches when the page number or size changes, and is also used by the FilterCard
+const refetch = watchPagination(() => provider())
 const { fetchLocations } = useLocationFetcher()
 
 // --- Getters ---
