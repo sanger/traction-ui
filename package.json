@@ -55,7 +55,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-cypress": "^7.3.0",
-    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vue": "^10.14.0",
     "globals": "^17.15.0",
     "jsdoc": "^4.0.5",
     "jsdom": "^31.3.0",
