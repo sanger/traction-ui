@@ -1,5 +1,6 @@
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import useAlert from '@/composables/useAlert.js'
 
 /*
   This is a helper function for working with query params.
@@ -9,13 +10,16 @@ import { useRoute, useRouter } from 'vue-router'
   the use of query params in paginated, filterable, data fetching functions.
 
   Currently this function is used in 'setup' functions in components.
-  Now we have moved to pinia it would be good to pass in the fetch function into this helper
-  and move the page_size and page_number watchers (from FilterCard) into here so we have a central place
-  for fetching data.
+  The page_size and page_number watchers live here (see watchPagination) so pages
+  have a central place for fetching data.
 */
 export default function useQueryParams() {
   const route = useRoute()
   const router = useRouter()
+  const { showAlert } = useAlert()
+
+  // True while fetchWithQueryParams is running, so a page can show loading feedback
+  const isFetching = ref(false)
 
   // Updates the router with the given values
   async function updateRouter(values = {}) {
@@ -53,9 +57,32 @@ export default function useQueryParams() {
     const page = { size: page_size.value.toString(), number: page_number.value.toString() }
     const filter = buildFilter(filterOptions)
 
-    const { success, errors, meta } = await fetcher({ page, filter })
-    page_count.value = meta?.page_count
-    return { success, errors }
+    isFetching.value = true
+    try {
+      const { success, errors, meta } = await fetcher({ page, filter })
+      page_count.value = meta?.page_count
+      return { success, errors }
+    } finally {
+      isFetching.value = false
+    }
+  }
+
+  /*
+    Registers watchers that call the fetcher when page_size or page_number change.
+    We ensure the route is paginated before fetching data.
+    This catches an edge case where the watchers are still active when navigating
+    between paginated and unpaginated routes.
+    Returns a function that calls the fetcher and shows an alert on failure.
+  */
+  function watchPagination(fetcher) {
+    async function refetch() {
+      const { success, errors } = await fetcher()
+      if (!success) showAlert(errors, 'danger')
+    }
+    watch([page_size, page_number], () => {
+      if (route.meta?.paginated) refetch()
+    })
+    return refetch
   }
 
   /*
@@ -124,5 +151,7 @@ export default function useQueryParams() {
     buildFilter,
     updateRouter,
     fetchWithQueryParams,
+    isFetching,
+    watchPagination,
   }
 }

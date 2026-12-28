@@ -14,6 +14,9 @@ vi.mock('vue-router', async () => {
   }
 })
 
+const mockShowAlert = vi.fn()
+vi.mock('@/composables/useAlert.js', () => ({ default: () => ({ showAlert: mockShowAlert }) }))
+
 describe('useQueryParams', () => {
   beforeEach(() => {
     // Clear query params before each test
@@ -131,6 +134,18 @@ describe('useQueryParams', () => {
   })
 
   describe('fetchWithQueryParams', () => {
+    it('sets isFetching while fetching, even if the fetcher throws', async () => {
+      let rejectFetch
+      const fetch = vi.fn(() => new Promise((resolve, reject) => (rejectFetch = reject)))
+      const { fetchWithQueryParams, isFetching } = useQueryParams()
+      expect(isFetching.value).toBe(false)
+      const pending = fetchWithQueryParams(fetch)
+      expect(isFetching.value).toBe(true)
+      rejectFetch(new Error('failed'))
+      await expect(pending).rejects.toThrow('failed')
+      expect(isFetching.value).toBe(false)
+    })
+
     it('should call the fetch function with no default page params when none are present', async () => {
       const fetch = vi.fn().mockReturnValue({ success: true, errors: [], meta: {} })
       const { fetchWithQueryParams } = useQueryParams()
@@ -197,6 +212,25 @@ describe('useQueryParams', () => {
       expect(page_size.value).toEqual(25)
       expect(page_number.value).toEqual(1)
       expect(page_count.value).toEqual(1)
+    })
+  })
+
+  describe('watchPagination', () => {
+    beforeEach(() => mockShowAlert.mockClear())
+
+    it('returns a refetch function that calls the fetcher without alerting on success', async () => {
+      const fetcher = vi.fn().mockResolvedValue({ success: true, errors: [] })
+      const { watchPagination } = useQueryParams()
+      await watchPagination(fetcher)()
+      expect(fetcher).toHaveBeenCalledOnce()
+      expect(mockShowAlert).not.toHaveBeenCalled()
+    })
+
+    it('shows an alert when the fetch fails', async () => {
+      const fetcher = vi.fn().mockResolvedValue({ success: false, errors: ['oops'] })
+      const { watchPagination } = useQueryParams()
+      await watchPagination(fetcher)()
+      expect(mockShowAlert).toHaveBeenCalledWith(['oops'], 'danger')
     })
   })
 })

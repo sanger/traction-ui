@@ -53,6 +53,16 @@ describe('useOntRunsStore', () => {
   describe('actions', () => {
     describe('fetchOntRuns', () => {
       it('runs successfully', async () => {
+        // Some initial data to ensure existing runs are cleared out after a refetch
+        store.$state.resources = {
+          runs: {
+            123: {
+              id: 123,
+              type: 'runs',
+            },
+          },
+        }
+
         const get = vi.fn()
         get.mockResolvedValue(ontRunFactory.responses.fetch)
         rootStore.api = { traction: { ont: { runs: { get } } } }

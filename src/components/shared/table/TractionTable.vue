@@ -40,7 +40,14 @@
 -->
 
 <template>
-  <div class="flex">
+  <div class="flex relative">
+    <div
+      v-if="loading"
+      class="absolute inset-0 z-10 flex items-center justify-center bg-white/60"
+      data-testid="table-loading"
+    >
+      <traction-spinner classes="h-32 w-32" />
+    </div>
     <div class="flex w-full py-2 align-middle inline-block min-w-full">
       <div class="flex flex-col w-full sm:rounded-lg">
         <table
@@ -124,6 +131,11 @@ export default {
   components: { TractionSortIcon },
   inheritAttrs: false,
   props: {
+    // Dims the table and shows a spinner, e.g. while its data is being refetched
+    loading: {
+      type: Boolean,
+      default: false,
+    },
     //attribute name to represent this component for testing, if given
     dataAttribute: {
       type: String,
